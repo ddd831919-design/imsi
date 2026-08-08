@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>VS SCREEN — 길버트 & 베르메어</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+@font-face {
+  font-family: 'PFStardust30';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2506-1@1.0/PFStardust.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'PFStardust30';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2506-1@1.0/PFStardustBold.woff2') format('woff2');
+  font-weight: 700; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'PFStardust30';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2506-1@1.0/PFStardustExtraBold.woff2') format('woff2');
+  font-weight: 800; font-style: normal; font-display: swap;
+}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root{
+    --bg: #f2f0e6;
+    --gil-black: #121213;
+    --gil-black-2: #232326;
+    --gil-line: #cfc9b8;
+    --ver-lav: #9c8fb5;
+    --ver-lav-dim: #6d6180;
+    --ver-lav-deep: #453c54;
+    --box-cream: #f2eee0;
+    --ink: #17171a;
+    --gold: #b9822a;
+    --text-main: #1c1c20;
+    --text-dim: #57575f;
+    --notch: 9px;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ image-rendering: pixelated; }
+  body{
+    background: var(--bg);
+    background-image:
+      repeating-linear-gradient(0deg, rgba(0,0,0,0.025) 0 1px, transparent 1px 4px);
+    color: var(--text-main);
+    font-family: 'PFStardust30', 'Noto Sans KR', monospace, sans-serif;
+    font-weight: 400;
+    padding-bottom: 90px;
+  }
+  .px{ font-family:'Press Start 2P', monospace; }
+  .pixel{ font-family:'PFStardust30', monospace; }
+
+  /* ---- notch frame system (signature pixel-cut corner) ---- */
+  .frame{
+    background: var(--ink);
+    clip-path: polygon(var(--notch) 0, calc(100% - var(--notch)) 0, 100% var(--notch), 100% calc(100% - var(--notch)), calc(100% - var(--notch)) 100%, var(--notch) 100%, 0 calc(100% - var(--notch)), 0 var(--notch));
+    padding: 4px;
+    filter: drop-shadow(3px 3px 0 rgba(0,0,0,0.55));
+  }
+  .frame-in{
+    clip-path: polygon(var(--notch) 0, calc(100% - var(--notch)) 0, 100% var(--notch), 100% calc(100% - var(--notch)), calc(100% - var(--notch)) 100%, var(--notch) 100%, 0 calc(100% - var(--notch)), 0 var(--notch));
+    height:100%;
+  }
+
+  /* ---------- TOP BAR ---------- */
+  .topbar{
+    position: sticky; top:0; z-index: 50;
+    display:flex; justify-content:space-between; align-items:center;
+    padding: 12px 6px;
+    background: rgba(8,8,10,0.92);
+    border-bottom: 3px solid var(--gil-line);
+  }
+  .topbar .brand{ font-size: 11px; letter-spacing:1px; color: var(--gold); }
+  .topbar .save-group{ display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+  .save-btn{
+    font-family:'PFStardust30', monospace; font-weight:700;
+    font-size: 12px;
+    background: var(--gold); color: var(--ink);
+    border: none; clip-path: polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,0 calc(100% - 7px),0 7px);
+    padding: 9px 14px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .save-btn:active{ filter: brightness(0.85); }
+  .save-btn:disabled{ opacity:0.6; cursor:default; }
+
+  /* ---------- VS HERO ---------- */
+  .vs-hero{
+    position:relative; height: 64px; overflow:hidden;
+    border-bottom: 4px solid var(--ink);
+  }
+  .vs-hero .side-lav{
+    position:absolute; inset:0;
+    background: linear-gradient(160deg, var(--ver-lav-deep) 0%, var(--ver-lav-dim) 60%, var(--ver-lav) 100%);
+  }
+  .vs-hero .side-black{
+    position:absolute; inset:0; width:62%; height:100%;
+    background: linear-gradient(160deg, #000 0%, var(--gil-black) 55%, var(--gil-black-2) 100%);
+    clip-path: polygon(0 0, 100% 0, 82% 14%, 96% 26%, 78% 38%, 94% 50%, 80% 63%, 92% 76%, 76% 88%, 100% 100%, 0 100%);
+  }
+  .vs-hero .tag-gil, .vs-hero .tag-ver{
+    position:absolute; bottom:18px; font-size:11px; letter-spacing:1px;
+  }
+  .vs-hero .tag-gil{ left:14px; color:#9098a0; }
+  .vs-hero .tag-ver{ right:14px; color: #2b2434; text-align:right; }
+  .vs-hero .title-wrap{
+    position:relative; z-index:2; height:100%;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding: 0 14px;
+  }
+  .vs-hero .eyebrow{ font-size:10px; color:#d8d4e2; letter-spacing:3px; margin-bottom:14px; }
+  .vs-hero h1{
+    font-family:'PFStardust30', monospace; font-weight:700;
+    font-size: clamp(26px, 5.4vw, 46px);
+    color:#fff;
+    text-shadow: 3px 3px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
+    letter-spacing: 2px;
+  }
+  .vs-hero .vs-badge{
+    margin-top:16px; font-size:12px; color: var(--gold);
+    background: rgba(0,0,0,0.4); padding:6px 14px;
+    clip-path: polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px);
+    border:1px solid var(--gold);
+  }
+
+  /* ---------- SECTION SHELL ---------- */
+  section.block{ padding: 50px 14px 6px; max-width: 1280px; margin: 0 auto; }
+  .section-tag{ font-size:10px; color: var(--gold); letter-spacing:2px; margin-bottom:8px; }
+  .section-tag::before{ content:"■ "; }
+  h2.section-title{
+    font-family:'PFStardust30', monospace; font-weight:700;
+    font-size: clamp(19px, 3.4vw, 26px);
+    margin-bottom: 20px; color: var(--text-main);
+    padding-bottom:8px; border-bottom: 3px solid var(--ink);
+    position:relative;
+  }
+  h2.section-title::after{
+    content:""; position:absolute; left:0; bottom:-3px; width:46px; height:3px; background: var(--gold);
+  }
+  .lead{ color: var(--text-dim); font-size:13.5px; margin-bottom:24px; line-height:2.05; letter-spacing:0.2px; }
+
+  /* ---------- CHARACTER PLATES ---------- */
+  .char-row{ display:flex; gap:16px; flex-wrap:wrap; margin-bottom: 12px; }
+  .char-card{ flex:1; min-width:250px; }
+  .char-card .frame-in{ padding:0; }
+  .char-card .plate-head{
+    padding: 10px 16px; font-family:'PFStardust30', monospace; font-weight:700; font-size:16px;
+  }
+  .char-card.gil .plate-head{ background: var(--gil-black-2); color:#fff; }
+  .char-card.ver .plate-head{ background: var(--ver-lav); color: var(--ink); }
+  .char-card .plate-body{ background: var(--box-cream); color:var(--ink); padding:14px 16px; }
+  .char-card .role{ font-size:11px; color:#5a5a52; margin-bottom:10px; }
+  .char-card ul{ padding-left:16px; font-size:13px; line-height:2; letter-spacing:0.2px; }
+
+  /* ---------- STAGE LABEL ---------- */
+  .stage-label{
+    display:inline-block; font-family:'PFStardust30',monospace; font-size:11px; font-weight:700;
+    color: var(--ink); background: var(--gold);
+    padding:4px 10px; margin: 20px 0 8px;
+    clip-path: polygon(5px 0,calc(100% - 5px) 0,100% 5px,100% calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,0 calc(100% - 5px),0 5px);
+  }
+
+  /* ---------- DIALOGUE BOX (GBA-style) ---------- */
+  .dialogue{ margin-bottom:16px; }
+  .dialogue .frame-in{ background: var(--box-cream); color:#1a1a1a; padding:14px 18px; position:relative; }
+  .dialogue .speaker{ font-family:'PFStardust30',monospace; font-weight:700; font-size:11px; color:#6b5a2e; margin-bottom:6px; }
+  .speaker-tag{
+    display:block; font-family:'PFStardust30',monospace; font-weight:700; font-size:11.5px;
+    color: var(--text-dim); margin: 18px 0 8px; letter-spacing:0.5px;
+  }
+  .speaker-tag.ver{ color: var(--ver-lav); }
+  .speaker-tag.gil{ color:#9098a0; }
+  .dialogue.gil .frame{ background: var(--gil-black-2); }
+  .dialogue.ver .frame{ background: var(--ver-lav-deep); }
+  .dialogue p, .dialogue{ font-size:15px; line-height:2.1; letter-spacing:0.2px; }
+  .dialogue .frame-in::after{
+    content:"▼"; position:absolute; right:12px; bottom:6px; font-size:11px; color:#1a1a1a;
+    animation: blink 1.1s infinite steps(1);
+  }
+  .dialogue.no-arrow .frame-in::after{ content:""; }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  .choice-menu{ display:inline-block; margin: 8px 0 24px; min-width: 220px; }
+  .choice-menu .frame-in{ background: var(--box-cream); padding: 6px; }
+  .choice-menu .opt{
+    position:relative;
+    display:flex; align-items:center; gap:10px;
+    padding: 10px 16px 10px 30px;
+    font-size:14.5px; font-weight:700; color:#1a1a1a;
+    border-bottom: 2px solid rgba(0,0,0,0.14);
+  }
+  .choice-menu .opt:last-child{ border-bottom:none; }
+  .choice-menu .opt::before{
+    content:"▶"; position:absolute; left:10px; color: var(--gold);
+    font-size:12px; animation: cursor-blink 0.9s infinite steps(1);
+  }
+  .choice-menu .opt.dim::before{ opacity:0.28; animation:none; color:#8a8368; }
+  @keyframes cursor-blink{ 50%{ opacity:0.25; } }
+  .choice-hint{
+    display:block; font-size:10.5px; color: var(--text-dim); margin-top:6px; letter-spacing:0.5px;
+  }
+
+  /* 플레이어가 상대에게 건네는 대사임을 나타내는 태그 (발화자 태그와 혼동되지 않도록 구분) */
+  .to-tag{
+    display:block; font-size:10.5px; color: var(--ver-lav-dim); letter-spacing:0.5px; margin: 2px 0 8px;
+  }
+  .to-tag::before{ content:"→ "; color: var(--ver-lav); }
+
+  /* 배틀 1/2/3 각 라운드를 하나의 카드로 묶어 위치를 명확히 함 */
+  .battle-round{
+    background: rgba(156,143,181,0.07);
+    border-left: 3px solid var(--ver-lav);
+    padding: 14px 16px 2px;
+    margin: 0 0 22px;
+  }
+  .battle-round .stage-label{ margin-top:0; }
+
+  .outcome-row{ display:flex; gap:12px; flex-wrap:wrap; margin-bottom:8px; }
+  .outcome{ flex:1; min-width:220px; }
+  .outcome .frame-in{ padding:10px 14px; font-size:13px; line-height:1.95; letter-spacing:0.2px; background: var(--gil-black-2); color: #f2eee0; }
+  .outcome.win .frame-in{ background: #1c1806; border-left:3px solid var(--gold); }
+  .outcome.lose .frame-in{ background: var(--ver-lav-deep); border-left:3px solid var(--ver-lav); }
+  .outcome .tag{ font-family:'PFStardust30',monospace; font-weight:700; font-size:10.5px; display:block; margin-bottom:4px; }
+  .outcome.win .tag{ color: var(--gold); }
+  .outcome.lose .tag{ color: var(--ver-lav); }
+
+  .reward{
+    display:inline-flex; align-items:center; gap:8px; font-size:11.5px; color: var(--gold);
+    margin: 4px 0 26px; padding:6px 12px; border:1px dashed var(--gold);
+  }
+  .pixel-ball{
+    width:14px; height:14px; border:2px solid #17171a; position:relative; flex-shrink:0;
+    background: linear-gradient(#17171a 0 44%, #f2eee0 44% 56%, #f2eee0 56% 100%);
+  }
+  .pixel-ball::after{ content:""; position:absolute; top:40%; left:40%; width:20%; height:20%; background:#17171a; }
+
+  /* ---------- COMPARE ---------- */
+  .compare{ display:grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 28px; }
+  .compare .col .frame-in{ padding:16px; background: var(--box-cream); color: #1a1a1a; }
+  .compare .col.gil .frame{ background: var(--gil-black-2); }
+  .compare .col.ver .frame{ background: var(--ver-lav-deep); }
+  .compare .col h3{ font-family:'PFStardust30',monospace; font-weight:700; font-size:14.5px; margin-bottom:8px; }
+  .compare .col.gil h3{ color:#2c2c2c; }
+  .compare .col.ver h3{ color: var(--ver-lav-dim); }
+  .compare .col p{ font-size:12.5px; line-height:2; letter-spacing:0.2px; color:#2a2a24; }
+
+  /* ---------- TEAM ---------- */
+  .team-block{ margin-bottom:16px; }
+  .team-block .plate-head{ padding:9px 16px; font-family:'PFStardust30',monospace; font-weight:700; font-size:14.5px; }
+  .team-block.gil .plate-head{ background: var(--gil-black-2); color:#fff; }
+  .team-block.ver .plate-head{ background: var(--ver-lav); color: var(--ink); }
+  .team-block .plate-body{ background: var(--box-cream); padding:14px 16px; }
+  .chip-row{ display:flex; gap:8px; flex-wrap:wrap; }
+  .chip{
+    font-size:12px; font-weight:700; color:#1a1a1a; letter-spacing:0.2px;
+    background:#e4dfcb; border:1px solid #b9b39a;
+    padding: 6px 10px; display:flex; align-items:center; gap:6px;
+  }
+  .chip.ace{ background: var(--gold); border-color:#8f701f; color:#241c05; }
+  .chip.fluid{ opacity:0.7; font-weight:400; background:transparent; border-style:dashed; }
+  .chip .dot{ width:6px; height:6px; background:#5a5346; flex-shrink:0; }
+  .chip.ace .dot{ background:#241c05; }
+
+  .footer-note{
+    text-align:center; font-size:11px; color: var(--text-dim);
+    padding: 46px 14px 0; line-height:2.1;
+  }
+  .footer-note b{ color: var(--gold); }
+
+  @media (max-width: 620px){
+    .compare{ grid-template-columns: 1fr; }
+    .vs-hero{ height:52px; }
+    section.block{ padding-left:12px; padding-right:12px; padding-top:36px; }
+    .vs-hero .title-wrap{ padding-left:12px; padding-right:12px; }
+    .footer-note{ padding-left:12px; padding-right:12px; }
+
+    /* 상단바: 좁은 화면에서 브랜드/버튼이 한 줄에 우겨 들어가 잘리던 것을
+       위아래로 쌓고, 저장 버튼 4개를 2x2 그리드로 정리해서 터치하기 쉽게 함 */
+    .topbar{
+      flex-direction: column; align-items: stretch; gap:8px;
+      padding: 10px 8px;
+    }
+    .topbar .brand{ text-align:center; }
+    .topbar .save-group{
+      display:grid; grid-template-columns: repeat(4, 1fr);
+      gap:6px; justify-content:stretch;
+    }
+    .save-btn{
+      padding: 12px 4px; font-size:11px; text-align:center;
+    }
+
+    .char-row{ gap:10px; }
+    .char-card{ min-width: 100%; }
+
+    .dialogue .frame-in{ padding:12px 14px; }
+    .dialogue p, .dialogue{ font-size:14px; line-height:1.95; }
+
+    /* 선택지 메뉴: 손가락으로 누르기 좋게 폭을 화면 전체로 넓히고 항목 높이도 키움 */
+    .choice-menu{ display:block; width:100%; min-width:0; }
+    .choice-menu .opt{ padding: 13px 16px 13px 32px; font-size:14px; }
+
+    .outcome-row{ gap:10px; }
+    .outcome{ min-width: 100%; }
+
+    h2.section-title{ font-size:18px; }
+    .vs-hero h1{ letter-spacing:1px; }
+  }
+
+  @media (max-width: 380px){
+    .topbar .save-group{ grid-template-columns: repeat(2, 1fr); }
+    .save-btn{ font-size:12px; padding:12px 6px; }
+    .vs-hero .eyebrow{ font-size:9px; letter-spacing:2px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand px" style="font-size:9px;">VS SCREEN · 037</div>
+  <div class="save-group">
+    <button class="save-btn" id="saveQ1Btn" data-part="0">📷 1/4</button>
+    <button class="save-btn" id="saveQ2Btn" data-part="1">📷 2/4</button>
+    <button class="save-btn" id="saveQ3Btn" data-part="2">📷 3/4</button>
+    <button class="save-btn" id="saveQ4Btn" data-part="3">📷 4/4</button>
+  </div>
+</div>
+
+<div id="capture-area">
+
+  <div class="vs-hero">
+    <div class="side-lav"></div>
+    <div class="side-black"></div>
+    <div class="tag-gil px">GILBERT</div>
+    <div class="tag-ver px">VERMAER</div>
+  </div>
+
+  <!-- 인물 소개 -->
+  <section class="block">
+    <div class="section-tag">CHARACTER FILE</div>
+    <h2 class="section-title">등장인물</h2>
+    <div class="char-row">
+      <div class="char-card gil">
+        <div class="frame"><div class="frame-in">
+          <div class="plate-head">길버트</div>
+          <div class="plate-body">
+            <div class="role">초반 체육관 관장 (레이븐 시절) → 오즈를 기다리며 정체된 인물</div>
+            <ul>
+              <li>공격기 위주, 화력으로 밀어붙이는 배틀 스타일</li>
+              <li>초반엔 모자를 눌러쓰고 배틀, 중반부터 모자 없이 등장</li>
+              <li>오즈를 만난 뒤 관장 자리에서 이탈</li>
+            </ul>
+          </div>
+        </div></div>
+      </div>
+      <div class="char-card ver">
+        <div class="frame"><div class="frame-in">
+          <div class="plate-head">베르메어</div>
+          <div class="plate-body">
+            <div class="role">떠돌이 상인 · 중반부터 등장, 단 세 번만 배틀 가능</div>
+            <ul>
+              <li>변화기·교체·아이템을 적극 활용, 시간을 끄는 스타일</li>
+              <li>에이스는 샹델라 고정, 나머지 엔트리는 유동적</li>
+              <li>답을 찾아 떠나는 여행자</li>
+            </ul>
+          </div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 베르메어 배틀 1~3 -->
+  <section class="block">
+    <div class="section-tag">ENCOUNTER</div>
+    <h2 class="section-title">베르메어와의 세 번의 배틀</h2>
+    <p class="lead">중반부 이후, 떠돌이 상인 베르메어와는 단 세 번만 배틀할 수 있다. 배틀 전마다 그를 향해 건넬 두 마디 중 하나를 고르게 된다 — 어느 쪽을 골라도 배틀은 시작된다.</p>
+
+    <div class="battle-round">
+      <span class="stage-label">BATTLE 1</span>
+      <span class="to-tag">베르메어에게</span>
+      <div class="choice-menu"><div class="frame"><div class="frame-in">
+        <div class="opt">당신을 알고 싶어요!</div>
+        <div class="opt">당신은 누구죠?</div>
+      </div></div></div>
+      <span class="choice-hint">※ 어느 쪽을 골라도 배틀로 이어진다</span>
+    </div>
+
+    <div class="battle-round">
+      <span class="stage-label">BATTLE 2</span>
+      <span class="to-tag">베르메어에게</span>
+      <div class="choice-menu"><div class="frame"><div class="frame-in">
+        <div class="opt">이야기를 들었어요</div>
+        <div class="opt">길버트와 아는 사이죠?</div>
+      </div></div></div>
+      <span class="choice-hint">※ 어느 쪽을 골라도 배틀로 이어진다</span>
+    </div>
+
+    <div class="battle-round">
+      <span class="stage-label">BATTLE 3 · FINAL</span>
+      <span class="to-tag">베르메어에게</span>
+      <div class="choice-menu"><div class="frame"><div class="frame-in">
+        <div class="opt">이젠 당신을 알 것 같아요</div>
+        <div class="opt">이 배틀을 통해 베르메어를 알게 될 거예요</div>
+      </div></div></div>
+      <span class="choice-hint">※ 어느 쪽을 골라도 배틀로 이어진다</span>
+    </div>
+
+    <div class="outcome-row">
+      <div class="outcome win"><div class="frame"><div class="frame-in"><span class="tag">플레이어 승리</span>응, 알아냈니?</div></div></div>
+      <div class="outcome lose"><div class="frame"><div class="frame-in"><span class="tag">플레이어 패배</span>승패와 이해는 무관할지도 모르겠구나.</div></div></div>
+    </div>
+    <div class="reward"><span class="pixel-ball"></span>승리 보상 · 금구슬 x1</div>
+    <p class="lead" style="margin-top:-10px;">※ 마지막 배틀 이후에는 승패와 무관하게 재배틀도, 재회도 불가능하다.</p>
+  </section>
+
+  <!-- 엔딩 이후 - 길버트 재대면 -->
+  <section class="block">
+    <div class="section-tag">POST-ENDING</div>
+    <h2 class="section-title">엔딩 이후, 길버트에게 말을 걸면</h2>
+    <div class="dialogue gil no-arrow"><div class="frame"><div class="frame-in">
+      <div class="speaker" style="color:#5a5648;">길버트</div>
+      그 인간은 원래 그래.
+    </div></div></div>
+    <div class="choice-menu"><div class="frame"><div class="frame-in">
+      <div class="opt">짜증나네요!</div>
+      <div class="opt dim">그래도 알고 싶어요!</div>
+    </div></div></div>
+    <div class="outcome-row">
+      <div class="outcome win"><div class="frame"><div class="frame-in"><span class="tag">"짜증나네요!" 선택 시</span>길버트, 웃으면서 — 맞아.</div></div></div>
+      <div class="outcome lose"><div class="frame"><div class="frame-in"><span class="tag">"그래도 알고 싶어요!" 선택 시</span>길버트, 눈을 동그랗게 뜨며 — ... 그러냐. 그 인간이 예상한 대로 되는 건 싫지만, 네가 직접 선택한 거라면 말리진 않겠어.</div></div></div>
+    </div>
+    <p class="lead">이후 길버트는 베르메어의 편지를 내민다.</p>
+    <div class="dialogue ver"><div class="frame"><div class="frame-in">
+      <div class="speaker">베르메어의 편지</div>
+      앞으론 무엇을 할 거니?<br>
+      너를 이해하는 여행은 되었니?<br>
+      난 답을 찾으러 떠났단다.<br>
+      건강하렴.
+    </div></div></div>
+  </section>
+
+  <!-- 길버트 초반 관장전 -->
+  <section class="block">
+    <div class="section-tag">GYM BATTLE</div>
+    <h2 class="section-title">길버트 — 초반 체육관 관장전</h2>
+    <p class="lead">'레이븐' 시절의 길버트는 오즈를 기다리며 비교적 냉담하다.</p>
+
+    <div class="dialogue gil"><div class="frame"><div class="frame-in">
+      <div class="speaker" style="color:#5a5648;">길버트</div>
+      ... 도전자냐.<br>
+      뭐? 기대한 적 없어.<br>
+      관찰할 시간에 배틀 준비나 해. 하나하나 알려줄 시간은 없으니까.<br>
+      ... 간다!
+    </div></div></div>
+
+    <div class="outcome-row">
+      <div class="outcome lose"><div class="frame"><div class="frame-in"><span class="tag">플레이어 패배</span>다음 도전자를 불러와.</div></div></div>
+      <div class="outcome win"><div class="frame"><div class="frame-in"><span class="tag">플레이어 승리</span>... 멈춰있어봤자 그 녀석은 돌아오지 않아.</div></div></div>
+    </div>
+
+    <span class="stage-label">뱃지 전달 후</span>
+    <div class="dialogue gil no-arrow"><div class="frame"><div class="frame-in">
+      <div class="speaker" style="color:#5a5648;">길버트</div>
+      오랜만에 패배를 경험한 기분이야.<br>
+      ... 패배는 오래전에 익숙해졌다고 생각했는데.<br>
+      네 덕에 깨닫게 되었으니 말해줄게. 이곳의 관장은 바뀔 거다.<br>
+      보는 건 오늘이 마지막이겠네.<br>
+      잘 지내.
+    </div></div></div>
+  </section>
+
+  <!-- 재회 -->
+  <section class="block">
+    <div class="section-tag">REUNION</div>
+    <h2 class="section-title">타 지역에서의 재회 — 오즈 & 앨리스와 함께</h2>
+    <div class="dialogue gil"><div class="frame"><div class="frame-in">
+      <div class="speaker" style="color:#5a5648;">길버트</div>
+      ...<br>...<br>...?<br>
+      너...<br>
+      그때 그 녀석이네.<br>
+      벌써 여기까지 온 거냐.
+    </div></div></div>
+    <div class="choice-menu"><div class="frame"><div class="frame-in">
+      <div class="opt">기다리던 사람은 찾았나요?</div>
+      <div class="opt dim">즐거워 보여요!</div>
+    </div></div></div>
+    <div class="dialogue gil no-arrow"><div class="frame"><div class="frame-in">
+      <div class="speaker" style="color:#5a5648;">길버트</div>
+      ...!! 그래. 덕분이야.<br>
+      멈춰 있어봤자 바뀌는 게 없다는 걸 네가 알려줬지.<br>
+      고맙다.<br>
+      ... 넌 분명 재능이 넘치는 트레이너야.<br>
+      또 만난다면 연습 상대 정도는 되어줄게.
+    </div></div></div>
+  </section>
+
+  <!-- 엔딩 후 재도전 -->
+  <section class="block">
+    <div class="section-tag">POST-GAME</div>
+    <h2 class="section-title">엔딩 후 NPC 재도전 — 베르메어 엔트리 대리전</h2>
+    <p class="lead">엔딩 이후 NPC와는 배틀이 가능하지만, 베르메어와의 배틀은 막혀 있다. 계속 말을 걸면—</p>
+    <div class="dialogue gil no-arrow"><div class="frame"><div class="frame-in">
+      <div class="speaker" style="color:#5a5648;">길버트</div>
+      야... 억지 부리지 마.<br>
+      그 정도로 배틀을 고집할 이유라도 있는 거야?<br>
+      ... 젠장.<br>
+      배틀 스타일이라면 대충 알고 있으니까, 원한다면 상대가 되어줄게.<br>
+      대신 한 번만이야.
+    </div></div></div>
+    <p class="lead" style="margin-top:-10px;">→ 길버트가 <b style="color:var(--ver-lav)">베르메어의 엔트리</b>로 배틀을 대신 치러준다.</p>
+  </section>
+
+  <!-- 배틀 스타일 비교 -->
+  <section class="block">
+    <div class="section-tag">BATTLE DATA</div>
+    <h2 class="section-title">배틀 스타일 비교</h2>
+    <div class="compare">
+      <div class="col gil"><div class="frame"><div class="frame-in">
+        <h3>길버트</h3>
+        <p>공격기 위주, 플레이어 평균 레벨 +5Lv.<br>화력으로 밀어붙여 속전속결로 끝내는 타입.</p>
+      </div></div></div>
+      <div class="col ver"><div class="frame"><div class="frame-in">
+        <h3>베르메어</h3>
+        <p>변화기 사용, 교체, 아이템을 적극 활용.<br>배틀 시간을 길게 끄는 지구전 타입.</p>
+      </div></div></div>
+    </div>
+
+    <h2 class="section-title" style="font-size:19px;">몬스터볼 투척 모션</h2>
+    <div class="compare">
+      <div class="col gil"><div class="frame"><div class="frame-in">
+        <h3>길버트</h3>
+        <p>모자를 눌러쓰고 한 손으로 살짝 휘둘러 던진다.<br><span style="color:#6a6458;">※ 초반엔 모자 착용, 중반부터는 모자 없이 등장 — 원작 반영이자 베르메어와 다른 길을 가는 상징.</span></p>
+      </div></div></div>
+      <div class="col ver"><div class="frame"><div class="frame-in">
+        <h3>베르메어</h3>
+        <p>모자를 살짝 올리고 몸을 측면으로 돌리며 툭 던진다.</p>
+      </div></div></div>
+    </div>
+  </section>
+
+  <!-- 팀 엔트리 -->
+  <section class="block">
+    <div class="section-tag">PARTY DATA</div>
+    <h2 class="section-title">팀 엔트리</h2>
+
+    <div class="team-block gil"><div class="frame"><div class="frame-in">
+      <div class="plate-head">길버트</div>
+      <div class="plate-body">
+        <div class="chip-row">
+          <div class="chip"><span class="dot"></span>돈크로우</div>
+          <div class="chip"><span class="dot"></span>헬가</div>
+          <div class="chip"><span class="dot"></span>앱솔</div>
+          <div class="chip"><span class="dot"></span>조로아크</div>
+          <div class="chip"><span class="dot"></span>드래피온</div>
+        </div>
+      </div>
+    </div></div></div>
+
+    <div class="team-block ver"><div class="frame"><div class="frame-in">
+      <div class="plate-head">베르메어</div>
+      <div class="plate-body">
+        <div class="chip-row">
+          <div class="chip ace">★ 에이스 · 샹델라 (고정)</div>
+          <div class="chip fluid">그 외 유동적</div>
+        </div>
+      </div>
+    </div></div></div>
+  </section>
+
+</div>
+
+<script>
+function setAllSaveButtonsDisabled(disabled){
+  document.querySelectorAll('.save-btn').forEach(function(b){ b.disabled = disabled; });
+}
+
+async function saveQuarter(index, btn){
+  const topbar = document.querySelector('.topbar');
+  const target = document.getElementById('capture-area');
+  const originalLabel = btn.textContent;
+  btn.textContent = '저장 중...';
+  setAllSaveButtonsDisabled(true);
+  topbar.style.visibility = 'hidden';
+
+  // 페이지 전체를 한 번에 캡처하면(특히 모바일에서) 캔버스가 너무 커져서
+  // 이미지가 깨지거나 검게 나오는 경우가 많아, 4등분해서 캡처한다.
+  const fullHeight = target.scrollHeight;
+  const fullWidth = target.scrollWidth;
+  const quarter = Math.ceil(fullHeight / 4);
+  const y = quarter * index;
+  const h = index === 3 ? (fullHeight - quarter * 3) : quarter;
+
+  const captureOpts = {
+    backgroundColor: '#f2f0e6',
+    scale: 3,
+    useCORS: true,
+    allowTaint: false,
+    logging: false,
+    x: 0,
+    y: y,
+    width: fullWidth,
+    height: h,
+    windowWidth: fullWidth,
+    windowHeight: fullHeight,
+    onclone: function(clonedDoc){
+      // html2canvas는 clip-path/filter를 제대로 그리지 못하고 검은 박스로 렌더링하는 경우가 있어,
+      // 캡처용 복제 문서에서만 제거한다 (실제 화면의 노치 모서리 디자인은 그대로 유지됨).
+      const cloned = clonedDoc.getElementById('capture-area');
+      if (cloned) {
+        cloned.querySelectorAll('*').forEach(function(el){
+          el.style.clipPath = 'none';
+          el.style.webkitClipPath = 'none';
+          el.style.filter = 'none';
+        });
+      }
+    }
+  };
+
+  try {
+    // 폰트가 다 로드된 뒤에 캡처해야 텍스트가 제대로 그려짐
+    if (document.fonts && document.fonts.ready) {
+      await document.fonts.ready;
+    }
+    await new Promise(r => setTimeout(r, 150));
+
+    const canvas = await html2canvas(target, captureOpts);
+
+    await new Promise((resolve, reject) => {
+      canvas.toBlob(function(blob){
+        if(!blob){ reject(new Error('이미지 데이터 생성 실패')); return; }
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.download = 'gilbert_vermaer_vs_screen_' + (index + 1) + 'of4.png';
+        link.href = url;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        resolve();
+      }, 'image/png');
+    });
+
+  } catch(err) {
+    console.error('PNG 저장 실패:', err);
+    // 폴백: 다운로드가 막힌 환경이면 새 탭에 이미지를 열어 길게 눌러 저장할 수 있게 함
+    try {
+      const canvas2 = await html2canvas(target, { ...captureOpts, useCORS: true, allowTaint: true });
+      const dataUrl = canvas2.toDataURL('image/png');
+      const win = window.open();
+      if (win) {
+        win.document.write('<title>길버트 & 베르메어 — 이미지를 길게 눌러 저장하세요</title><body style="margin:0;background:#111;"><img src="' + dataUrl + '" style="width:100%;display:block;"/></body>');
+      } else {
+        alert('이미지 저장에 실패했어요. 팝업 차단을 해제한 뒤 다시 시도해 주세요.');
+      }
+    } catch(err2) {
+      console.error('폴백 캡처도 실패:', err2);
+      alert('이미지 저장에 실패했어요: ' + err2.message);
+    }
+  } finally {
+    topbar.style.visibility = 'visible';
+    setAllSaveButtonsDisabled(false);
+    btn.textContent = originalLabel;
+  }
+}
+
+document.getElementById('saveQ1Btn').addEventListener('click', function(){ saveQuarter(0, this); });
+document.getElementById('saveQ2Btn').addEventListener('click', function(){ saveQuarter(1, this); });
+document.getElementById('saveQ3Btn').addEventListener('click', function(){ saveQuarter(2, this); });
+document.getElementById('saveQ4Btn').addEventListener('click', function(){ saveQuarter(3, this); });
+
+</script>
+
+</body>
+</html>
